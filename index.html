@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BriefReady turns unclear project requests into reviewable project briefs.">
+  <title>BriefReady | Project Clarity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='round3.css') }}">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">B</span><span>Brief<span class="brand-accent">Ready</span></span></a><div class="nav-right"><a class="quiet-link" href="/dashboard">Dashboard</a><span class="user-chip">{{ user.name }}</span><a class="quiet-link" href="/logout">Log out</a></div></header>
+<main class="shell">
+  <section class="hero"><div class="eyebrow">FROM VAGUE REQUEST TO CLEAR SCOPE</div><h1>Start every project<br><span>with clarity.</span></h1><p>Paste a client's message. BriefReady separates what is confirmed, what needs clarification, and what is still missing — so your team can start with shared expectations.</p><div class="hero-pills"><span>Evidence-linked review</span><span>Client questions</span><span>Editable brief</span></div></section>
+  <section class="workspace">
+    <div class="input-panel panel"><div class="panel-heading"><div><div class="step-label">STEP 01</div><h2>Paste the project request</h2></div><span class="icon-bubble">✳</span></div>
+      <div class="builder-options"><div><label for="projectTemplate">PROJECT TEMPLATE</label><select id="projectTemplate"><option value="general">General project</option><option value="website">Website / web app</option><option value="ecommerce">E-commerce store</option><option value="mobile">Mobile application</option><option value="internal">Internal business tool</option></select><p id="templateGuide" class="template-guide">General project: clarify goals, users, scope, deliverables, timeline, budget, and acceptance criteria.</p></div><div><label for="uiLanguage">INTERFACE LANGUAGE</label><select id="uiLanguage"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option></select></div></div><label for="requestText">CLIENT MESSAGE</label><textarea id="requestText" maxlength="12000" placeholder="Example: Build a modern shopping website quickly with payment options. We need a simple product catalogue and checkout..."></textarea>
+      <div class="input-meta"><span id="charCount">0 / 12,000</span><button class="text-button" id="sampleBtn" type="button">Use sample request ↗</button></div>
+      <button class="primary-btn" id="analyzeBtn" type="button"><span>Analyze request</span><span>→</span></button>
+      <p class="privacy-note">Your message is analyzed by this app's backend. Avoid pasting passwords, payment details, or sensitive personal data.</p>
+    </div>
+    <div class="side-note"><div class="side-icon">◎</div><h3>Clarity before commitment.</h3><p>BriefReady is designed to avoid turning guesses into requirements. Every draft should be reviewed by a person before it is shared as an agreement.</p><div class="mini-stat"><strong>3</strong><span>clarity states<br>plus assumptions for review</span></div></div>
+  </section>
+  <section id="results" class="results hidden">
+    <div class="results-header"><div><div class="eyebrow">STEP 02 · REVIEW THE ANALYSIS</div><h2>Your request, clarified.</h2><p id="resultNotice"></p></div><button id="resetBtn" class="secondary-btn" type="button">New analysis</button></div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="analysis-grid">
+      <article class="result-card"><div class="card-title"><span class="status-dot green"></span><h3>Confirmed requirements</h3></div><div id="confirmedList" class="item-list"></div></article>
+      <article class="result-card"><div class="card-title"><span class="status-dot amber"></span><h3>Unclear wording</h3></div><div id="unclearList" class="item-list"></div></article>
+      <article class="result-card"><div class="card-title"><span class="status-dot red"></span><h3>Missing decisions</h3></div><div id="missingList" class="item-list"></div></article>
+    </div>
+    <div class="two-col">
+      <article class="result-card"><div class="card-title"><span class="card-symbol">?</span><h3>Questions for the client</h3></div><div id="questionsList" class="question-list"></div><button class="outline-btn" id="copyQuestionsBtn" type="button">Copy questions</button></article>
+      <article class="result-card"><div class="card-title"><span class="card-symbol">✓</span><h3>Deliverables checklist</h3></div><div id="deliverablesList" class="check-list"></div><div class="progress-track"><div id="progressBar"></div></div><div id="progressText" class="progress-text">0 completed</div></article>
+    </div>
+    <article class="result-card brief-card"><div class="brief-heading"><div><div class="eyebrow">STEP 03 · MAKE IT YOURS</div><h3>Editable project brief</h3><p>Edit the draft before copying or sharing it.</p></div><div class="brief-actions"><button id="copyBriefBtn" class="secondary-btn" type="button">Copy brief</button><button id="saveProjectBtn" class="secondary-btn" type="button">Save to dashboard</button><button id="downloadBriefBtn" class="primary-small" type="button">Download .txt</button></div></div><textarea id="briefEditor" class="brief-editor" aria-label="Editable project brief"></textarea><div id="toast" class="toast" role="status" aria-live="polite"></div></article>
+    <div class="disclaimer">Human review required: automated extraction can miss context. Confirm requirements, deadlines, costs, and responsibilities directly with the client.</div>
+  </section>
+  <footer><span>BRIEFREADY</span><span>Built by VISION CODERS · Round 3</span></footer>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
