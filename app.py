@@ -29,11 +29,33 @@ def init_db():
         ''')
 init_db()
 
+def env_value(name):
+    # Trim accidental spaces/newlines copied into Render environment values.
+    return (os.environ.get(name) or '').strip()
+
+GOOGLE_CLIENT_ID = env_value('GOOGLE_CLIENT_ID')
+GOOGLE_CLIENT_SECRET = env_value('GOOGLE_CLIENT_SECRET')
+MICROSOFT_CLIENT_ID = env_value('MICROSOFT_CLIENT_ID')
+MICROSOFT_CLIENT_SECRET = env_value('MICROSOFT_CLIENT_SECRET')
+
 oauth = OAuth(app)
-if os.environ.get('GOOGLE_CLIENT_ID') and os.environ.get('GOOGLE_CLIENT_SECRET'):
-    oauth.register(name='google', client_id=os.environ['GOOGLE_CLIENT_ID'], client_secret=os.environ['GOOGLE_CLIENT_SECRET'], server_metadata_url='https://accounts.google.com/.well-known/openid-configuration', client_kwargs={'scope':'openid email profile'})
-if os.environ.get('MICROSOFT_CLIENT_ID') and os.environ.get('MICROSOFT_CLIENT_SECRET'):
-    oauth.register(name='microsoft', client_id=os.environ['MICROSOFT_CLIENT_ID'], client_secret=os.environ['MICROSOFT_CLIENT_SECRET'], authorize_url='https://login.microsoftonline.com/common/oauth2/v2.0/authorize', access_token_url='https://login.microsoftonline.com/common/oauth2/v2.0/token', client_kwargs={'scope':'openid email profile User.Read'})
+if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
+    oauth.register(
+        name='google',
+        client_id=GOOGLE_CLIENT_ID,
+        client_secret=GOOGLE_CLIENT_SECRET,
+        server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+        client_kwargs={'scope': 'openid email profile'}
+    )
+if MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET:
+    oauth.register(
+        name='microsoft',
+        client_id=MICROSOFT_CLIENT_ID,
+        client_secret=MICROSOFT_CLIENT_SECRET,
+        authorize_url='https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+        access_token_url='https://login.microsoftonline.com/common/oauth2/v2.0/token',
+        client_kwargs={'scope': 'openid email profile User.Read'}
+    )
 
 def login_required(fn):
     @wraps(fn)
@@ -77,7 +99,12 @@ def login():
 
 @app.get('/oauth/<provider>')
 def oauth_login(provider):
-    if provider not in ('google','microsoft') or not ((provider == 'google' and os.environ.get('GOOGLE_CLIENT_ID') and os.environ.get('GOOGLE_CLIENT_SECRET')) or (provider == 'microsoft' and os.environ.get('MICROSOFT_CLIENT_ID') and os.environ.get('MICROSOFT_CLIENT_SECRET'))):
+    configured = (
+        provider == 'google' and GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
+    ) or (
+        provider == 'microsoft' and MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET
+    )
+    if provider not in ('google', 'microsoft') or not configured:
         flash(f'{provider.title()} sign-in is not configured yet. Add the provider credentials in your environment settings.','error'); return redirect(url_for('login'))
     client=oauth.create_client(provider)
     callback=url_for('oauth_callback',provider=provider,_external=True)
@@ -173,6 +200,14 @@ def save_version(project_id):
             con.execute('INSERT INTO versions(project_id,brief,created_at) VALUES(?,?,?)',(project_id,brief,now))
             con.execute('UPDATE projects SET brief=?,updated_at=? WHERE id=?',(brief,now,project_id))
     return redirect(url_for('project_detail',project_id=project_id))
+
+@app.get('/oauth-status')
+def oauth_status():
+    # Safe diagnostic: reports presence only; never exposes credential values.
+    return jsonify({
+        'google_configured': bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET),
+        'microsoft_configured': bool(MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET)
+    })
 
 @app.get('/health')
 def health(): return jsonify({'status':'ok','app':'BriefReady'})
